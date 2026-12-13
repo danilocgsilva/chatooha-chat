@@ -108,14 +108,28 @@
             </div>
 
             <!-- Question -->
-            <div v-if="entry.question">
-              <p class="text-xs font-semibold mb-1" :class="isDark ? 'text-dark-subtle opacity-50' : 'text-gray-400'">Question</p>
+            <div
+              v-if="entry.question"
+              class="rounded-md px-3 py-2 border-l-4"
+              :class="isDark
+                ? 'bg-dark-surface border-amber-500'
+                : 'bg-blue-50 border-blue-400'"
+            >
+              <p class="text-xs font-bold uppercase tracking-wide mb-1.5"
+                :class="isDark ? 'text-amber-400' : 'text-blue-500'">Question</p>
               <p class="text-sm whitespace-pre-wrap" :class="isDark ? 'text-dark-subtle' : 'text-gray-700'">{{ entry.question }}</p>
             </div>
 
             <!-- Answer -->
-            <div v-if="entry.answer">
-              <p class="text-xs font-semibold mb-1" :class="isDark ? 'text-dark-subtle opacity-50' : 'text-gray-400'">Answer</p>
+            <div
+              v-if="entry.answer"
+              class="rounded-md px-3 py-2 border-l-4"
+              :class="isDark
+                ? 'bg-dark-bg border-green-600'
+                : 'bg-gray-50 border-green-500'"
+            >
+              <p class="text-xs font-bold uppercase tracking-wide mb-1.5"
+                :class="isDark ? 'text-green-500' : 'text-green-600'">Answer</p>
               <p class="text-sm whitespace-pre-wrap" :class="isDark ? 'text-dark-subtle' : 'text-gray-700'">{{ entry.answer }}</p>
             </div>
           </div>
