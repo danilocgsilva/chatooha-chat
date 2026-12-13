@@ -33,8 +33,8 @@ class OllamaData {
         return `http://${this.serverDns}/${this.ollamaStatistics}`;
     }
 
-    public getFullAddressChatHistory(): string {
-        return `http://${this.serverDns}/${this.chatHistoryPath}`;
+    public getFullAddressChatHistory(limit: number, offset: number): string {
+        return `http://${this.serverDns}/${this.chatHistoryPath}?limit=${limit}&offset=${offset}`;
     }
 
     public updateServerDns(serverDns: string): OllamaData {

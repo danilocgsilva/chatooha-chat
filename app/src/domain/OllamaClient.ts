@@ -31,8 +31,8 @@ class OllamaClient {
         throw new Error('Invalid response format');
     }
 
-    public async getChatHistory(): Promise<ChatHistory[]> {
-        const res = await fetch(this.ollamaData.getFullAddressChatHistory());
+    public async getChatHistory(limit: number, offset: number): Promise<ChatHistory[]> {
+        const res = await fetch(this.ollamaData.getFullAddressChatHistory(limit, offset));
 
         if (!res.ok) {
             throw new Error(`Failed to fetch chat history: ${res.status} ${res.statusText}`);

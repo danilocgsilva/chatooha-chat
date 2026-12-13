@@ -2,6 +2,42 @@
   <div>
     <h2 class="font-bold mb-4 text-xl" :class="isDark ? 'text-dark-subtle' : 'text-gray-800'">Chat History</h2>
 
+    <!-- Pagination controls -->
+    <div class="flex items-center gap-3 mb-4">
+      <label class="flex items-center gap-2 text-sm" :class="isDark ? 'text-dark-subtle' : 'text-gray-600'">
+        Chats per page
+        <select
+          v-model="pageSize"
+          @change="goToPage(1)"
+          class="px-2 py-1 rounded-lg text-sm border transition-colors focus:outline-none"
+          :class="isDark
+            ? 'bg-dark-surface text-dark-subtle border-dark-border'
+            : 'bg-light-surface text-gray-700 border-light-strong'"
+        >
+          <option v-for="opt in pageSizeOptions" :key="opt" :value="opt">{{ opt }}</option>
+        </select>
+      </label>
+      <span class="text-sm ml-auto" :class="isDark ? 'text-dark-subtle opacity-60' : 'text-gray-400'">
+        Page {{ currentPage }}
+      </span>
+      <button
+        :disabled="currentPage === 1 || loading"
+        @click="goToPage(currentPage - 1)"
+        class="px-3 py-1 rounded-lg text-sm border transition-colors disabled:opacity-40"
+        :class="isDark
+          ? 'bg-dark-surface text-dark-subtle border-dark-border hover:bg-dark-muted'
+          : 'bg-light-surface text-gray-700 border-light-strong hover:bg-light-muted'"
+      >← Prev</button>
+      <button
+        :disabled="chats.length < pageSize || loading"
+        @click="goToPage(currentPage + 1)"
+        class="px-3 py-1 rounded-lg text-sm border transition-colors disabled:opacity-40"
+        :class="isDark
+          ? 'bg-dark-surface text-dark-subtle border-dark-border hover:bg-dark-muted'
+          : 'bg-light-surface text-gray-700 border-light-strong hover:bg-light-muted'"
+      >Next →</button>
+    </div>
+
     <div v-if="loading" class="text-center py-12" :class="isDark ? 'text-dark-subtle' : 'text-gray-500'">
       <div class="spinner mx-auto mb-4"></div>
       <p>Loading history...</p>
@@ -80,7 +116,7 @@
             <!-- Answer -->
             <div v-if="entry.answer">
               <p class="text-xs font-semibold mb-1" :class="isDark ? 'text-dark-subtle opacity-50' : 'text-gray-400'">Answer</p>
-              <p class="text-sm whitespace-pre-wrap line-clamp-6" :class="isDark ? 'text-dark-subtle' : 'text-gray-700'">{{ entry.answer }}</p>
+              <p class="text-sm whitespace-pre-wrap" :class="isDark ? 'text-dark-subtle' : 'text-gray-700'">{{ entry.answer }}</p>
             </div>
           </div>
         </div>
@@ -99,6 +135,10 @@ import { ChatHistory } from './../types/ChatHistory';
 defineProps<{
   isDark: boolean;
 }>();
+
+const pageSizeOptions = [5, 10, 20, 40, 100];
+const pageSize = ref(10);
+const currentPage = ref(1);
 
 const chats = ref<ChatHistory[]>([]);
 const loading = ref(true);
@@ -140,11 +180,18 @@ function conclusionClass(conclusion: string): string {
   return 'bg-gray-100 text-gray-600';
 }
 
+async function goToPage(page: number): Promise<void> {
+  currentPage.value = page;
+  openChats.value = new Set();
+  await fetchHistory();
+}
+
 const fetchHistory = async () => {
   try {
     loading.value = true;
+    const offset = (currentPage.value - 1) * pageSize.value;
     const ollamaClient = new OllamaClient(new OllamaData(serverDns.value));
-    chats.value = await ollamaClient.getChatHistory();
+    chats.value = await ollamaClient.getChatHistory(pageSize.value, offset);
     error.value = null;
   } catch (err) {
     error.value = 'Failed to load chat history';
@@ -173,12 +220,5 @@ onMounted(() => {
   to {
     transform: rotate(360deg);
   }
-}
-
-.line-clamp-6 {
-  display: -webkit-box;
-  -webkit-line-clamp: 6;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 </style>
