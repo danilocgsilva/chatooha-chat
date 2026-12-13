@@ -2,6 +2,7 @@ import OllamaData, { ApiMode } from "./OllamaData";
 import { StatItem } from "types/StatItem";
 import { ApiStatResponse } from "types/ApiStatResponse";
 import { PastActivity } from "types/PastActivity";
+import { ChatHistory, ChatHistoryApiResponse } from "types/ChatHistory";
 
 class OllamaClient {
     private ollamaData: OllamaData;
@@ -25,6 +26,22 @@ class OllamaClient {
                 count: parseInt(item.count, 10),
                 model: item.model
             })) as StatItem[];
+        }
+
+        throw new Error('Invalid response format');
+    }
+
+    public async getChatHistory(): Promise<ChatHistory[]> {
+        const res = await fetch(this.ollamaData.getFullAddressChatHistory());
+
+        if (!res.ok) {
+            throw new Error(`Failed to fetch chat history: ${res.status} ${res.statusText}`);
+        }
+
+        const data: ChatHistoryApiResponse = await res.json();
+
+        if (data && Array.isArray(data.message)) {
+            return data.message;
         }
 
         throw new Error('Invalid response format');

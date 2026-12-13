@@ -8,6 +8,7 @@ class OllamaData {
     private chatPath = 'api/chat';
     private tagsPath = 'api/tags';
     private ollamaStatistics = 'alooha_api/stats';
+    private chatHistoryPath = 'api/chat_history';
 
     constructor(
         private serverDns: string, 
@@ -30,6 +31,10 @@ class OllamaData {
 
     public getFullAddressOllamaStatistics(): string {
         return `http://${this.serverDns}/${this.ollamaStatistics}`;
+    }
+
+    public getFullAddressChatHistory(): string {
+        return `http://${this.serverDns}/${this.chatHistoryPath}`;
     }
 
     public updateServerDns(serverDns: string): OllamaData {
